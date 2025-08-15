@@ -240,16 +240,9 @@ class HealthKitHelper {
         // UV Index
         case "HKQuantityTypeIdentifierUVExposure":
             return .count()
-            
+
         default:
             return .count()
-            .alert("Import Complete! 🎉", isPresented: $showSuccessAlert) {
-                Button("OK") {
-                    showResults = true
-                }
-            } message: {
-                Text("Successfully imported \(totalImportedRecords) health records to Apple Health!")
-            }
         }
     }
     
