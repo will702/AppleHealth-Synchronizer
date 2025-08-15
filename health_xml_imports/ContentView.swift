@@ -395,14 +395,22 @@ class HealthDataXMLParser: NSObject, XMLParserDelegate {
     func parse(fileURL: URL, progress: @escaping (Double) -> Void) -> (records: [String: [HealthRecord]], sleep: [SleepRecord], workouts: [WorkoutRecord], types: Set<String>) {
         parseProgress = progress
         
+        // Ensure the file exists before attempting to parse it. Without this check the
+        // attempt to load the XML would throw an error that repeats in the console,
+        // which can be confusing when the file simply is not present.
+        guard FileManager.default.fileExists(atPath: fileURL.path) else {
+            print("Error parsing XML: file not found at \(fileURL.path)")
+            return ([:], [], [], Set())
+        }
+
         do {
             let fileAttributes = try FileManager.default.attributesOfItem(atPath: fileURL.path)
             totalBytes = fileAttributes[.size] as? Int64 ?? 0
-            
+
             let xmlData = try Data(contentsOf: fileURL)
             let parser = XMLParser(data: xmlData)
             parser.delegate = self
-            
+
             if parser.parse() {
                 return (healthRecords, sleepRecords, workoutRecords, dataTypes)
             }
